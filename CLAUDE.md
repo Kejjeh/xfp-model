@@ -39,7 +39,7 @@ python scripts/xfp_provenance.py           # ~2s.  Rewrites data/outputs/xfp_v11
 
 ## Conventions and gotchas
 
-- **`docs/` is written by an external nightly job** (`plv_clone/scripts/xfp/refresh_dashboards.py`, which commits and pushes here; 447 of this repo's commits are its `live:`/`refresh:` commits, the last on 2026-09-02). Never edit `docs/` from this repo.
+- **`docs/` holds redirect stubs** to https://kejjeh.github.io/PLV_Clone/ since the dashboards moved there (2026-12-06; PLV_Clone deploys them as a Pages artifact). Before that, a nightly job in plv_clone committed them here (447 `live:`/`refresh:` commits, the last on 2026-09-02). Do not publish dashboards here again.
 - **Never hand-edit generated files**: `data/outputs/xfp_v11_projections.csv`, `xfp_v8_5_projections.csv`, `xfp_v11_provenance.{json,html}`, `data/research/audit/xfp_eval_audit.{json,md}`, `data/models/*.pkl`.
 - **The headline YTD r 0.511 / MAE 3.393 is contemporaneous**, not a forward test: the scored 2026 starts are in the blend inputs. Never present it as out-of-sample. The cross-year r 0.614 is archived and was built with the legacy leaky `ip_resid` (`mode='loo'`).
 - **`add_ip_resid_lag` defaults to `mode='point_in_time'`**; `mode='loo'` exists only to reproduce archived numbers. New work uses point-in-time.
