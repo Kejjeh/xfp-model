@@ -1,7 +1,5 @@
-SP xFP V11 Production Dashboard — https://Kejjeh.github.io/xfp-model/
+The dashboards moved to https://kejjeh.github.io/PLV_Clone/ on 2026-12-06.
 
-This is the GitHub Pages source folder. `index.html` is the self-contained
-dashboard with all projection data embedded inline as a JavaScript const.
-
-To refresh: copy the latest `data/outputs/xfp_v11_dashboard.html` to `docs/index.html`,
-commit, push. Pages redeploys within ~60s.
+They are now deployed as a GitHub Pages artifact from the PLV_Clone repo
+(`scripts/ci/assemble_site.py`), not committed here. The pages in this folder
+are redirect stubs so old links and bookmarks keep working.
