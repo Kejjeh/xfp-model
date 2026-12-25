@@ -24,7 +24,7 @@ artifacts; the generated companion report is `data/research/audit/xfp_eval_audit
 | D8 | Evaluation label | OOY r trains on seasons after the holdout (same-season diagnostic). Documented in code as not point-in-time. | Low | Docstring + test. |
 | D9 | Stale dependency | YTD columns in `xfp_v11_projections.csv` (`gs_2026`, `fp_per_start_actual_2026`, `k_pct_2026`) are copied from `xfp_v8_5_projections.csv`, not recomputed. Verified identical to the panel's 2026 slice (124/124 GS, 168 FP values). | Low | Noted in provenance (`ytd_columns_source`). |
 | D10 | ID alignment | FanGraphs (`mlb_id`) ↔ Statcast (`pitcher`) joins are strictly integral (fractional ids are refused, never truncated), unique per season, and no matched row 2020-2026 has a surname mismatch. Name agreement is evidence of consistency only: a swapped id between two same-surname players (e.g. Rogers, Taylor / Tyler Rogers) is undetectable by name, so such rows are graded `ambiguous`, never `consistent`, and `identity_verified_by_name` is always False. Ambiguous rows per season are listed in the generated audit. | No mismatch found; identity not verifiable by name | Strict join + per-row status with synthetic swapped-sibling / first-name-conflict / suffix-conflict / fractional-id controls. |
-| D11 | Bundle portability | The V11 bundle unpickles under the sandbox's scikit-learn with a version warning (recorded in the audit JSON). Predictions were not re-verified against a same-version environment. | Low | Recorded. |
+| D11 | Bundle portability | The V11 bundle unpickles under the sandbox's scikit-learn with a version warning (recorded in the audit JSON). Predictions were not re-verified against a same-version environment. | Low | Closed 2026-12-25: re-verified under scikit-learn 1.8.0, see "Saved predictions re-verified". |
 
 ## Reproduction (frozen evaluations, committed panel)
 
@@ -52,6 +52,25 @@ YTD provenance, same frozen V8 weights, same 112 pitchers (gs ≥ 5, data throug
 
 These two values are also the stored `xfp_v8` and `xfp_v8_1` columns of `xfp_v8_5_projections.csv`.
 The V11 "YTD r 0.511" is of the second kind. A forward V11 number does not exist in the repo.
+
+## Saved predictions re-verified (2026-12-25, scikit-learn 1.8.0)
+
+The committed bundles were loaded in the environment pinned by `requirements.txt` (no version warnings) and
+run on inputs rebuilt from the committed panel. Pinned in `tests/test_saved_predictions.py`.
+
+| bundle | inputs | committed column | pitchers | largest difference |
+|---|---|---|---|---|
+| V8 | 2025 season | `xfp_v8` | 168 of 168 | < 1e-9 |
+| V8 | V8.1 blend | `xfp_v8_1` | 182 of 182 | < 1e-9 |
+| V8.5 | V8.1 blend | `xfp_v8_5` | 182 of 182 | < 1e-9 |
+| V11 | V8.1 blend, 13 of 14 features | `xfp_v11` | 177 of 177 | not exact: `fp_strike_pct` missing (D7) |
+
+- For V11 the 13 available features leave at most 0.38 FP/start unexplained. The first-pitch strike rates that would
+  explain it run from 0.497 to 0.748 (mean 0.613; training mean 0.623). That is consistent with the committed csv
+  coming from this bundle, but it is not an exact reproduction.
+- The match needs the legacy `mode='loo'` `ip_resid_lag1`. The committed V8.5 projections therefore carry the D2 leak in
+  their inputs, not only in the stored metrics. With the same weights and point-in-time inputs they move by at most
+  0.10 FP/start.
 
 ## What is point-in-time and what is not
 
