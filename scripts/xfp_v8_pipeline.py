@@ -215,6 +215,8 @@ def evaluate_with_score(df: pd.DataFrame, feats: list[str], label: str, phase: s
 
 # ---------- Main ----------
 def main():
+    from xfp_checks import require_overwrite_flag
+    require_overwrite_flag('xfp_v8_pipeline.py')
     print('='*60)
     print(f'xFP V8 PIPELINE - start {datetime.now(timezone.utc).isoformat()}')
     print('='*60)

@@ -41,6 +41,8 @@ def score_tolerance(r, kbias, T=1.0, coef=0.5):
 
 
 def main():
+    from xfp_checks import require_overwrite_flag
+    require_overwrite_flag('xfp_v11_lock.py')
     print('=' * 70)
     print(f'V11 PRODUCTION LOCK | {datetime.now(timezone.utc).isoformat()}')
     print('=' * 70)
