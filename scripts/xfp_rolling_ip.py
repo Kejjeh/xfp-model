@@ -561,6 +561,8 @@ LEAGUE_AVG_IP/start (2021-2025): {LEAGUE_AVG_IP:.4f}
 
 
 def main():
+    from xfp_checks import require_overwrite_flag
+    require_overwrite_flag('xfp_rolling_ip.py')
     proj, LEAGUE_AVG_IP = task1_stuff_xfp()
     df_corr, latest_2026 = task2_rolling_analysis(LEAGUE_AVG_IP)
     proj = pd.read_csv(OUTPUTS / 'xfp_v8_5_projections.csv')

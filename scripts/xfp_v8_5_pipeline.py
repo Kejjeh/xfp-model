@@ -101,6 +101,8 @@ def evaluate_with_score(df, feats, label, phase):
 
 
 def main():
+    from xfp_checks import require_overwrite_flag
+    require_overwrite_flag('xfp_v8_5_pipeline.py')
     print('=' * 60)
     print(f'xFP V8.5 CONTACT-MANAGER FEATURES | {datetime.now(timezone.utc).isoformat()}')
     print('=' * 60)

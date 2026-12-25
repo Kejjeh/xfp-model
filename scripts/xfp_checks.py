@@ -5,6 +5,7 @@ Pure functions (no side effects) used by the regression suite (tests/) and the a
 (scripts/xfp_audit.py). Everything here is deterministic and works on synthetic fixtures.
 """
 from __future__ import annotations
+import sys
 import unicodedata
 from pathlib import Path
 import numpy as np
@@ -13,6 +14,21 @@ import pandas as pd
 # Repo root = nearest ancestor holding data/research (works for scripts/ and scripts/xfp/ layouts).
 ROOT = next((p for p in Path(__file__).resolve().parents if (p / 'data' / 'research').is_dir()),
             Path(__file__).resolve().parents[1])
+
+# ---------------------------------------------------------------------------
+# Frozen-record guard
+# ---------------------------------------------------------------------------
+OVERWRITE_FLAG = '--overwrite-frozen'
+
+
+def require_overwrite_flag(script: str) -> None:
+    """Stop a script that rewrites committed V11-record files (bundles, projections, logs, notes)
+    unless it was started with --overwrite-frozen. Call it before the first write."""
+    if OVERWRITE_FLAG not in sys.argv[1:]:
+        raise SystemExit(f'{script} rewrites files of the frozen V11 record under data/, and some of its inputs '
+                         f'are not in this repo. Nothing was changed. Model work belongs in PLV_Clone. '
+                         f'To run it here anyway, add {OVERWRITE_FLAG}.')
+
 
 # ---------------------------------------------------------------------------
 # Feature availability (first season a feature can be a point-in-time input)

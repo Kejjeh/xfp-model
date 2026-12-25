@@ -20,6 +20,7 @@ python scripts/xfp_provenance.py           # ~2s.  Rewrites data/outputs/xfp_v11
 - Verified offline with the `nonet` pytest plugin: no test touches the network.
 - After the two generators, only the timestamp (`generated_utc` / "Generated ..."), `git_head` and, in the audit, the `sklearn_runtime` / unpickle-warning lines should differ. The committed audit was made on scikit-learn 1.9.1; this machine has 1.8.0 (the version the bundles were pickled with), so the warnings vanish here. If only those lines moved, discard the regeneration with `git checkout -- data`.
 - **Not runnable here** (per the audit, D7): `scripts/xfp_v11_lock.py` and `scripts/build_sp_multiyr.py` need `fp_strike_2015_2026.csv` and the Statcast `*.parquet` caches, which are not in the repo. `scripts/pull_fg_undetected.py` scrapes FanGraphs through a visible Chrome 147; never run it without the owner.
+- **Scripts that rewrite committed files refuse to run** without `--overwrite-frozen` (`xfp_checks.require_overwrite_flag`). Do not pass it unless the owner asks: the V7, V8, V8.5 and rolling-IP scripts replace the frozen bundles, projections or experiment log.
 
 ## Architecture map
 

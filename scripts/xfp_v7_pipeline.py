@@ -352,16 +352,18 @@ def ytd_tracking_evaluate(proj_df: pd.DataFrame, model_col: str) -> dict:
 
 # ---------- Main ----------
 def main():
+    from xfp_checks import require_overwrite_flag
+    require_overwrite_flag('xfp_v7_pipeline.py')
     print('='*60)
     print('xFP V7 PIPELINE — start', datetime.utcnow().isoformat())
     print('='*60)
+    df = load_data()   # before the reset below: a missing input must not cost the existing log
     # Reset feature_search_log + report
     if LOG_CSV.exists(): LOG_CSV.unlink()
     if REPORT_MD.exists(): REPORT_MD.unlink()
     with open(REPORT_MD, 'w', encoding='utf-8') as f:
         f.write(f'# xFP V7 Feature Search — {datetime.utcnow().isoformat()}\n')
 
-    df = load_data()
     df = derive_features(df)
     df = add_ip_resid_lag(df)
     print(f'\nData: {len(df)} rows, {df["pitcher"].nunique()} unique pitchers')

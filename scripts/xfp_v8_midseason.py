@@ -82,6 +82,8 @@ def blend_pitcher(row25: pd.Series | None, row26: pd.Series | None) -> dict | No
 
 
 def main():
+    from xfp_checks import require_overwrite_flag
+    require_overwrite_flag('xfp_v8_midseason.py')
     print('=' * 60)
     print(f'xFP V8.1 MID-SEASON UPDATE | {datetime.now(timezone.utc).isoformat()}')
     print('=' * 60)

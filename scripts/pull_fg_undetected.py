@@ -85,6 +85,8 @@ def fetch_year(driver, year: int):
 
 
 def main():
+    from xfp_checks import require_overwrite_flag
+    require_overwrite_flag('pull_fg_undetected.py')
     import undetected_chromedriver as uc
 
     print('Launching undetected Chrome (visible, not headless)...', flush=True)
