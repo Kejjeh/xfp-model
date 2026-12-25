@@ -2,7 +2,7 @@
 
 ## What this is
 
-SP xFP projects per-start ESPN fantasy points for MLB starting pitchers: a Ridge regression (V11, 14 Statcast + FanGraphs Pitching+ features) trained on 2020-2025 SP-seasons, plus a mid-season blend of 2025 and 2026 inputs. It publishes a GitHub Pages dashboard (`docs/`). Python, no database; models are committed pickles, inputs are committed CSVs. **Current state: frozen.** Tests pass. The 2026-09-19 audit (PR #1) is the last code change, and the owner closed the repo out with "no further xfp-model work planned". V11 **cannot be retrained or re-projected from this repo** because the inputs are missing (see gotchas). **Since 2026-12-06 the live SP model code is in PLV_Clone (`scripts/xfp/`), which carries this audit's point-in-time fix and synthetic tests; this repo's scripts are the frozen V11 record. Make model changes in PLV_Clone, not here.** Read `data/research/EVAL_PROVENANCE_AUDIT.md` (findings D1-D11) and `data/research/audit/HANDOFF_2026-09-19.md` before any change.
+SP xFP projects per-start ESPN fantasy points for MLB starting pitchers: a Ridge regression (V11, 14 Statcast + FanGraphs Pitching+ features) trained on 2020-2025 SP-seasons, plus a mid-season blend of 2025 and 2026 inputs. Its GitHub Pages site (`docs/`) only redirects to PLV_Clone's. Python, no database; models are committed pickles, inputs are committed CSVs. **Current state: frozen.** Tests pass. The 2026-09-19 audit (PR #1) is the last code change, and the owner closed the repo out with "no further xfp-model work planned". V11 **cannot be retrained or re-projected from this repo** because the inputs are missing (see gotchas). **Since 2026-12-06 the live SP model code is in PLV_Clone (`scripts/xfp/`), which carries this audit's point-in-time fix and synthetic tests; this repo's scripts are the frozen V11 record. Make model changes in PLV_Clone, not here.** Read `data/research/EVAL_PROVENANCE_AUDIT.md` (findings D1-D11) and `data/research/audit/HANDOFF_2026-09-19.md` before any change.
 
 This repo sits inside the `plv_clone` checkout, which ignores it. The parent's CLAUDE.md, skills and commands are about plv_clone and do not apply here.
 
@@ -10,9 +10,9 @@ This repo sits inside the `plv_clone` checkout, which ignores it. The parent's C
 
 ```bash
 pip install -r requirements.txt           # scikit-learn pinned to 1.8.0, the pickling version
-python -m pytest tests -q                  # ~45s. Expect: 43 passed
-python -m pytest tests -q -m "not slow"    # ~30s. Expect: 38 passed, 5 deselected (synthetic point-in-time suite)
-python -m pytest tests -q -m slow          # ~17s. Expect: 5 passed, 38 deselected (frozen real-data guards)
+python -m pytest tests -q                  # ~85s. Expect: 58 passed
+python -m pytest tests -q -m "not slow"    # ~50s. Expect: 48 passed, 10 deselected (synthetic point-in-time suite)
+python -m pytest tests -q -m slow          # ~35s. Expect: 10 passed, 48 deselected (frozen real-data guards)
 python scripts/xfp_audit.py                # ~20s. Rewrites data/research/audit/xfp_eval_audit.{json,md}
 python scripts/xfp_provenance.py           # ~2s.  Rewrites data/outputs/xfp_v11_provenance.{json,html}
 ```
@@ -36,11 +36,11 @@ python scripts/xfp_provenance.py           # ~2s.  Rewrites data/outputs/xfp_v11
 | `data/models/*.pkl` | V8, V8.5, V11 bundles (V11 is production) |
 | `data/outputs/` | Projections CSVs, FanGraphs pulls 2020-2026, provenance json/html |
 | `data/research/` | Audit, research history, experiment logs, `xfp_cache/` training panels |
-| `docs/` | GitHub Pages site, **generated outside this repo** |
+| `docs/` | Redirect stubs to the PLV_Clone Pages site |
 
 ## Conventions and gotchas
 
-- **`docs/` is written by an external nightly job** (`plv_clone/scripts/xfp/refresh_dashboards.py`, which commits and pushes here; 447 of this repo's commits are its `live:`/`refresh:` commits, the last on 2026-09-02). Never edit `docs/` from this repo.
+- **`docs/` holds redirect stubs** to https://kejjeh.github.io/PLV_Clone/ since the dashboards moved there (2026-12-06; PLV_Clone deploys them as a Pages artifact). Before that, a nightly job in plv_clone committed them here (447 `live:`/`refresh:` commits, the last on 2026-09-02). Do not publish dashboards here again. `xfp_audit.py` cross-checks the last published page from `data/research/audit/docs_index_frozen.json`.
 - **Never hand-edit generated files**: `data/outputs/xfp_v11_projections.csv`, `xfp_v8_5_projections.csv`, `xfp_v11_provenance.{json,html}`, `data/research/audit/xfp_eval_audit.{json,md}`, `data/models/*.pkl`.
 - **The headline YTD r 0.511 / MAE 3.393 is contemporaneous**, not a forward test: the scored 2026 starts are in the blend inputs. Never present it as out-of-sample. The cross-year r 0.614 is archived and was built with the legacy leaky `ip_resid` (`mode='loo'`).
 - **`add_ip_resid_lag` defaults to `mode='point_in_time'`**; `mode='loo'` exists only to reproduce archived numbers. New work uses point-in-time.
@@ -50,7 +50,7 @@ python scripts/xfp_provenance.py           # ~2s.  Rewrites data/outputs/xfp_v11
 - `scripts/README.md` lists a `scripts/archive/` folder that is not in this repo.
 - **Main checkout:** it carries a deliberate `git stash`. Never pop, drop or apply it; work in a worktree.
 - No secrets in this repo.
-- **Do not read into context**: `docs/player_profiles_data.js` (42 MB), `docs/triangulate.html` (4.6 MB), `docs/index.html` (1.7 MB) and the other `docs/*.html`, `data/models/*.pkl`, `data/research/xfp_cache/*.csv`, `data/outputs/fangraphs_pitchers_*.csv`. `CLAUDE_CODE_HANDOFF.md` (~800 lines) and `xfp_model_research.md` (~900) are history: read the section you need.
+- **Do not read into context**: `data/models/*.pkl`, `data/research/xfp_cache/*.csv`, `data/outputs/fangraphs_pitchers_*.csv`. `CLAUDE_CODE_HANDOFF.md` (~800 lines) and `xfp_model_research.md` (~900) are history: read the section you need.
 
 ## Skills for this repo
 
@@ -70,7 +70,7 @@ Load these with the Skill tool when the situation comes up; the user does not ne
 
 ## Before you finish any task
 
-1. `python -m pytest tests -q` → `43 passed` (more is fine if you added tests).
+1. `python -m pytest tests -q` → `58 passed` (more is fine if you added tests).
 2. If you touched `scripts/`: run `python scripts/xfp_audit.py` and `python scripts/xfp_provenance.py`, then `git diff data/`. Only timestamp, `git_head` and sklearn-runtime lines may change. Any other change is a moved number: stop and use `sop-regenerate-outputs`. Otherwise `git checkout -- data`.
 3. `git diff --stat` → only files you meant to change; nothing under `docs/`.
 

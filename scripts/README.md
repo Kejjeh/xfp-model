@@ -31,7 +31,7 @@ Scripts that rewrite committed files (the V7, V8, V8.5, V8.1 and V11 pipelines, 
 
 - **xfp_audit.py** — Reproducible evaluation + provenance audit. Re-runs the frozen cross-year evaluation in
   legacy (`loo`) and point-in-time `ip_resid` modes, quantifies the contemporaneous-YTD gap with the frozen V8
-  bundle, checks IDs / feature availability, cross-checks docs/index.html read-only.
+  bundle, checks IDs / feature availability, cross-checks the last published docs/index.html (frozen extract) read-only.
   Writes `data/research/audit/xfp_eval_audit.{json,md}`.
 - **xfp_provenance.py** — Builds the source/model/as-of provenance record and HTML panel
   (`data/outputs/xfp_v11_provenance.{json,html}`); `xfp_v11_lock.build_dashboard` embeds it.
