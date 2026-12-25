@@ -41,6 +41,8 @@ Cross-year r = 0.614 (archived, 4 transitions, legacy ip_resid — not point-in-
 
 ## Refresh Instructions
 
+Historical: these steps rewrite the frozen V11 record, so each script stops unless you add `--overwrite-frozen`.
+
 ```bash
 # 1. Update FanGraphs Pitching+ features (Chrome 147 + undetected-chromedriver, ~30s/year)
 python scripts/pull_fg_undetected.py   # requires a visible Chrome; no scraping was run in the audit

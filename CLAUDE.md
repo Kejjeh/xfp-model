@@ -10,9 +10,9 @@ This repo sits inside the `plv_clone` checkout, which ignores it. The parent's C
 
 ```bash
 pip install -r requirements.txt           # scikit-learn pinned to 1.8.0, the pickling version
-python -m pytest tests -q                  # ~45s. Expect: 44 passed
-python -m pytest tests -q -m "not slow"    # ~30s. Expect: 38 passed, 6 deselected (synthetic point-in-time suite)
-python -m pytest tests -q -m slow          # ~17s. Expect: 6 passed, 38 deselected (frozen real-data guards)
+python -m pytest tests -q                  # ~85s. Expect: 58 passed
+python -m pytest tests -q -m "not slow"    # ~50s. Expect: 48 passed, 10 deselected (synthetic point-in-time suite)
+python -m pytest tests -q -m slow          # ~35s. Expect: 10 passed, 48 deselected (frozen real-data guards)
 python scripts/xfp_audit.py                # ~20s. Rewrites data/research/audit/xfp_eval_audit.{json,md}
 python scripts/xfp_provenance.py           # ~2s.  Rewrites data/outputs/xfp_v11_provenance.{json,html}
 ```
@@ -20,6 +20,7 @@ python scripts/xfp_provenance.py           # ~2s.  Rewrites data/outputs/xfp_v11
 - Verified offline with the `nonet` pytest plugin: no test touches the network.
 - After the two generators, only the timestamp (`generated_utc` / "Generated ..."), `git_head` and, in the audit, the `sklearn_runtime` / unpickle-warning lines should differ. The committed audit was made on scikit-learn 1.9.1; this machine has 1.8.0 (the version the bundles were pickled with), so the warnings vanish here. If only those lines moved, discard the regeneration with `git checkout -- data`.
 - **Not runnable here** (per the audit, D7): `scripts/xfp_v11_lock.py` and `scripts/build_sp_multiyr.py` need `fp_strike_2015_2026.csv` and the Statcast `*.parquet` caches, which are not in the repo. `scripts/pull_fg_undetected.py` scrapes FanGraphs through a visible Chrome 147; never run it without the owner.
+- **Scripts that rewrite committed files refuse to run** without `--overwrite-frozen` (`xfp_checks.require_overwrite_flag`). Do not pass it unless the owner asks: the V7, V8, V8.5 and rolling-IP scripts replace the frozen bundles, projections or experiment log.
 
 ## Architecture map
 
@@ -69,7 +70,7 @@ Load these with the Skill tool when the situation comes up; the user does not ne
 
 ## Before you finish any task
 
-1. `python -m pytest tests -q` → `44 passed` (more is fine if you added tests).
+1. `python -m pytest tests -q` → `58 passed` (more is fine if you added tests).
 2. If you touched `scripts/`: run `python scripts/xfp_audit.py` and `python scripts/xfp_provenance.py`, then `git diff data/`. Only timestamp, `git_head` and sklearn-runtime lines may change. Any other change is a moved number: stop and use `sop-regenerate-outputs`. Otherwise `git checkout -- data`.
 3. `git diff --stat` → only files you meant to change; nothing under `docs/`.
 

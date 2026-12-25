@@ -8,6 +8,10 @@
 
 The "Production / Re-runnable" list below describes the V11 record as it was locked.
 
+Scripts that rewrite committed files (the V7, V8, V8.5, V8.1 and V11 pipelines, `xfp_rolling_ip.py`,
+`build_sp_multiyr.py`, `pull_fg_undetected.py`) stop before changing anything unless you add
+`--overwrite-frozen`.
+
 ## Production / Re-runnable
 
 - **xfp_v11_lock.py** — Train V11, save bundle, build 2026 projections, build dashboard.

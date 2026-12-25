@@ -285,6 +285,8 @@ def compute_per_start(df: pd.DataFrame, year: int) -> pd.DataFrame:
 
 
 def build():
+    from xfp_checks import require_overwrite_flag
+    require_overwrite_flag('build_sp_multiyr.py')
     print('=== build_sp_multiyr ===', flush=True)
     season_frames = []
     per_start_frames = []
