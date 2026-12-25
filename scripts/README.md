@@ -1,5 +1,13 @@
 # xFP Pipeline Scripts
 
+> **Archived model code (2026-12-06).** The SP model code now lives only in
+> [PLV_Clone](https://github.com/Kejjeh/PLV_Clone) under `scripts/xfp/`, where the nightly pipeline
+> builds V12 from it with the point-in-time `ip_resid` fix from this repo's audit. The scripts, tests
+> and data here are the frozen V11 audit record: they still run and their tests still pass, but they
+> are not developed. Change model code in PLV_Clone.
+
+The "Production / Re-runnable" list below describes the V11 record as it was locked.
+
 ## Production / Re-runnable
 
 - **xfp_v11_lock.py** — Train V11, save bundle, build 2026 projections, build dashboard.

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "repository": "Kejjeh/xfp-model",
+  "repositoryId": 1230197760,
+  "visibility": "public",
+  "defaultBranch": "main",
+  "mode": "manual",
+  "writeEnabled": false,
+  "releaseEnabled": false,
+  "maxCorrectionRounds": 2
+}

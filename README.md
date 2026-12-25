@@ -1,5 +1,11 @@
 # SP xFP Model — Fantasy Points Projector
 
+> **Archived model code (2026-12-06).** The SP model code now lives only in
+> [PLV_Clone](https://github.com/Kejjeh/PLV_Clone) under `scripts/xfp/`, where the nightly pipeline
+> builds V12 from it with the point-in-time `ip_resid` fix from this repo's audit. The scripts, tests
+> and data here are the frozen V11 audit record: they still run and their tests still pass, but they
+> are not developed. Change model code in PLV_Clone.
+
 Predicts per-start ESPN fantasy points for MLB starting pitchers using
 Statcast metrics + FanGraphs Pitching+ features. Built for fantasy baseball
 roster management.
