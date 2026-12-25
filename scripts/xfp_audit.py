@@ -31,6 +31,7 @@ from xfp_provenance import build_provenance
 ROOT = xc.ROOT
 CACHE, OUT, MODELS = ROOT / 'data/research/xfp_cache', ROOT / 'data/outputs', ROOT / 'data/models'
 AUDIT_DIR = ROOT / 'data/research/audit'
+DOCS_FROZEN = AUDIT_DIR / 'docs_index_frozen.json'   # last dashboard before docs/ became redirects
 V85_FEATS = ['avg_velo', 'zone_pct', 'o_swing_pct', 'swstr_pct', 'c_plus_swstr', 'xwoba_per_pa',
              'z_swing_pct', 'xwoba_x_swstr', 'ip_resid_lag1', 'k_pct_lag1', 'pitch_entropy', 'bb_pfxz']
 V11_PP = V85_FEATS + ['pitching_plus']          # V11 minus fp_strike_pct (source file not in repo)
@@ -68,6 +69,21 @@ def frozen_v8_ytd_gap() -> dict:
                                  'mae': round(float((o.actual - o.pre).abs().mean()), 3)},
             'blended_inputs_contemporaneous': {'r': round(float(np.corrcoef(o.blend, o.actual)[0, 1]), 4),
                                                'mae': round(float((o.actual - o.blend).abs().mean()), 3)}}
+
+
+def docs_dashboard_check(proj: pd.DataFrame, inputs_as_of) -> dict:
+    """Compare the repo's V11 csv with the last dashboard published from docs/index.html.
+    That page is now a redirect stub, so its values come from DOCS_FROZEN, which names the source commit."""
+    d = json.loads(DOCS_FROZEN.read_text(encoding='utf-8'))
+    meta, web = d['meta'], pd.DataFrame(d['projections'])
+    mm = proj.merge(web.rename(columns={'mlbId': 'pitcher'}), on='pitcher', how='left')
+    return {'generator': 'external (not in this repo); NOT edited by this audit',
+            'meta_dataThru': meta['dataThru'], 'meta_trainedDate': meta['trainedDate'], 'meta_ytdR': meta['ytdR'],
+            'repo_inputs_as_of': inputs_as_of,
+            'v11_values_identical_to_repo_csv': int(np.isclose(mm.xfp_v11.round(2), mm.xfpV11, atol=0.011).sum()),
+            'repo_csv_rows': int(len(proj)), 'web_rows': int(len(web)),
+            'web_rows_without_repo_v11': int((~web.mlbId.isin(proj.pitcher)).sum()),
+            'has_provenance_panel': d['has_provenance_panel']}
 
 
 def main():
@@ -127,22 +143,9 @@ def main():
                                      'abs_delta_pp_gt_10': int((dpp > 10).sum()), 'min_2026_ip': float(both.ip.min()),
                                      'mean_weight_2026_if_pitch_weighted': round(float((both.pitches26 / (both.pitches26 + both.pitches25)).mean()), 3)}
 
-    # 6. provenance + docs dashboard cross-check (read-only; docs/index.html is generated elsewhere)
+    # 6. provenance + cross-check against the last published docs/index.html (frozen extract)
     res['provenance'] = build_provenance(ROOT, bundle=b11, proj=proj, panel=raw, blend_proj=p85)
-    idx = ROOT / 'docs/index.html'
-    if idx.exists():
-        import re
-        s = idx.read_text(encoding='utf-8')
-        meta = json.loads(re.search(r'window\.XFP_META = (\{.*?\});\n', s, re.S).group(1))
-        web = pd.DataFrame(json.loads(re.search(r'window\.XFP_PROJECTIONS = (\[.*?\]);\n', s, re.S).group(1)))
-        mm = proj.merge(web[['mlbId', 'xfpV11']].rename(columns={'mlbId': 'pitcher'}), on='pitcher', how='left')
-        res['docs_dashboard'] = {'generator': 'external (not in this repo); NOT edited by this audit',
-                                 'meta_dataThru': meta.get('dataThru'), 'meta_trainedDate': meta.get('trainedDate'), 'meta_ytdR': meta.get('ytdR'),
-                                 'repo_inputs_as_of': res['provenance']['inputs']['inputs_as_of'],
-                                 'v11_values_identical_to_repo_csv': int(np.isclose(mm.xfp_v11.round(2), mm.xfpV11, atol=0.011).sum()),
-                                 'repo_csv_rows': int(len(proj)), 'web_rows': int(len(web)),
-                                 'web_rows_without_repo_v11': int((~web.mlbId.isin(proj.pitcher)).sum()),
-                                 'has_provenance_panel': 'xfp-provenance' in s}
+    res['docs_dashboard'] = docs_dashboard_check(proj, res['provenance']['inputs']['inputs_as_of'])
 
     AUDIT_DIR.mkdir(parents=True, exist_ok=True)
     (AUDIT_DIR / 'xfp_eval_audit.json').write_text(json.dumps(res, indent=2, default=str), encoding='utf-8')
@@ -185,8 +188,7 @@ def render_md(res: dict) -> str:
         L.append(f'| {f["feature"]} | {f["declared_first_year"]} | {f["observed_first_year"]} | {f["violation"]} |')
     L += ['', '## Blend: latest-available (non-weighted) Pitching+', '', f'{res["blend_latest_available"]}', '',
           '## Model bundle', '', f'{res["bundle"]}', '']
-    if 'docs_dashboard' in res:
-        L += ['## docs/index.html cross-check (read-only)', '', f'{res["docs_dashboard"]}', '']
+    L += ['## docs/index.html cross-check (read-only)', '', f'{res["docs_dashboard"]}', '']
     L += ['## Missing sources', ''] + [f'- `{s["path"]}` present={s["present"]}: {s["role"]}' for s in res['provenance']['inputs']['missing_sources']]
     return '\n'.join(L) + '\n'
 

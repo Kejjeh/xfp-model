@@ -4,6 +4,7 @@ These pin the archived numbers so that any change to the evaluation path is visi
 retrain the production model and do not claim any improvement. Run time: ~1-2 minutes.
 """
 from __future__ import annotations
+import json
 import warnings
 import numpy as np
 import pandas as pd
@@ -15,6 +16,7 @@ import xfp_v8_pipeline as v8
 import xfp_v8_5_pipeline as v85
 import xfp_v8_midseason as ms
 import xfp_checks as xc
+import xfp_audit
 
 warnings.filterwarnings('ignore')
 pytestmark = pytest.mark.slow
@@ -108,3 +110,12 @@ def test_stored_v11_ytd_metrics_are_contemporaneous():
     assert rep['label'] == 'contemporaneous' and rep['share_contemporaneous'] == 1.0 and rep['n_ytd_eval'] == 112
     y = proj[(proj.gs_2026 >= 5) & proj.fp_per_start_actual_2026.notna()]
     assert abs(np.corrcoef(y.xfp_v11, y.fp_per_start_actual_2026)[0, 1] - 0.51075) < 1e-3
+
+
+@requires_real_data
+def test_audit_dashboard_cross_check_reproduces_without_the_published_page():
+    """docs/index.html is a redirect stub, so the audit must rebuild its cross-check from the frozen
+    extract and still match the committed report."""
+    committed = json.loads((REPO / 'data/research/audit/xfp_eval_audit.json').read_text(encoding='utf-8'))
+    proj = pd.read_csv(OUT / 'xfp_v11_projections.csv')
+    assert xfp_audit.docs_dashboard_check(proj, committed['provenance']['inputs']['inputs_as_of']) == committed['docs_dashboard']
