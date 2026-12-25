@@ -74,6 +74,13 @@ Load these with the Skill tool when the situation comes up; the user does not ne
 2. If you touched `scripts/`: run `python scripts/xfp_audit.py` and `python scripts/xfp_provenance.py`, then `git diff data/`. Only timestamp, `git_head` and sklearn-runtime lines may change. Any other change is a moved number: stop and use `sop-regenerate-outputs`. Otherwise `git checkout -- data`.
 3. `git diff --stat` → only files you meant to change; nothing under `docs/`.
 
+## Lessons from past mistakes
+
+When a review finds a mistake that could happen again, the fix PR adds a test for it. If a test can't catch it, the PR adds one line here instead. Keep this list short, and drop a line once a test covers it.
+
+- Running an old script can overwrite the frozen record. Try anything under `scripts/` in a throwaway copy first and read `git status` after (#9).
+- The saved models only mean something under the scikit-learn version they were saved with. Don't loosen that pin (#5).
+
 ## Model routing
 
 Safe for Sonnet: doc edits; adding tests for existing behaviour; running the suite and the two generators and confirming only timestamps moved.
