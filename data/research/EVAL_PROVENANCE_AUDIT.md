@@ -56,7 +56,7 @@ The V11 "YTD r 0.511" is of the second kind. A forward V11 number does not exist
 ## Saved predictions re-verified (2026-12-25, scikit-learn 1.8.0)
 
 The committed bundles were loaded in the environment pinned by `requirements.txt` (no version warnings) and
-run on inputs rebuilt from the committed panel. Pinned in `tests/test_real_data_frozen.py`.
+run on inputs rebuilt from the committed panel. Pinned in `tests/test_saved_predictions.py`.
 
 | bundle | inputs | committed column | pitchers | largest difference |
 |---|---|---|---|---|
